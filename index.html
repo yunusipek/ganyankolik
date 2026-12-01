@@ -281,6 +281,8 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
 .dp-e .dp-ik { font-size: 0; }
 .dp.kural { background: var(--vurgu-acik); border-left-color: var(--vurgu); border-radius: 0 8px 8px 0; padding: 7px 10px 8px 11px; }
 .dp.kural .dp-e { color: var(--vurgu); }
+.dp-liste { margin: 3px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.dp-liste li::marker { color: var(--vurgu); }
 .dp.talep { border-left-color: color-mix(in srgb, var(--vurgu) 45%, var(--cizgi)); }
 .dp b { font-weight: 700; color: var(--color-fg); }
 .alinti { display: block; font-style: italic; color: var(--color-fg); background: var(--zemin); border-radius: 6px; padding: 5px 9px; margin: 2px 0 4px; }
@@ -1453,6 +1455,25 @@ dash.calc("durumlar", {
     if (!q) return dersVurgula(metin);
     return [document.createTextNode(q[1]), A.el("span", "alinti", "'" + q[2] + "'"), ...dersVurgula(metin.slice(q[0].length))];
   }
+  // Kural kutusu madde madde: cümle sonu (". ") ve ";" ayırır; parantez ve tırnak içi,
+  // baş harf (H. Karataş) bölünmez. İstanbul'da gibi ekler tırnak sayılmaz.
+  function dersMaddeler(metin) {
+    const m = []; let bas = 0;
+    for (const x of metin.matchAll(/([.;])\s+(?=\S)/g)) {
+      const once = metin.slice(0, x.index);
+      if ((once.match(/\(/g) || []).length > (once.match(/\)/g) || []).length) continue;
+      if ((once.match(/(?<![\p{L}\d])['’]|['’](?![\p{L}\d])/gu) || []).length % 2) continue;
+      if (x[1] === ".") {
+        const kelime = (once.match(/(\S+)$/) || ["", ""])[1];
+        if (/^[A-ZÇĞİÖŞÜ][a-zçğıöşü]?$|^(vb|vs|ör|örn|bkz|yak)$/.test(kelime)) continue;
+        if (!/[A-ZÇĞİÖŞÜ0-9'"(]/.test(metin[x.index + x[0].length])) continue;
+      }
+      m.push(metin.slice(bas, x.index + (x[1] === "." ? 1 : 0)).trim());
+      bas = x.index + x[0].length;
+    }
+    m.push(metin.slice(bas).trim());
+    return m.filter(Boolean).map((s) => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1));
+  }
   function dersBolumleri(metin) {
     const bas = [];
     for (const m of metin.matchAll(DERS_ETIKET)) bas.push({ i: m.index + m[1].length, ad: m[2], ac: m[3] || "", uz: m[2].length + (m[3] || "").length + 1 });
@@ -1502,7 +1523,12 @@ dash.calc("durumlar", {
           e.append(A.el("span", "dp-ik", ":"));
           d.append(e);
         }
-        d.append(...dersIcerik(p.metin));
+        const maddeler = tur === "kural" ? dersMaddeler(p.metin) : [];
+        if (maddeler.length > 1) {
+          const ul = A.el("ul", "dp-liste");
+          for (const s of maddeler) { const li = A.el("li"); li.append(...dersIcerik(s)); ul.append(li); }
+          d.append(ul);
+        } else d.append(...dersIcerik(p.metin));
         m.append(d);
       }
       k.append(bas, m);
