@@ -222,6 +222,9 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
 .durum.yatti { background: var(--eksi-acik); color: var(--eksi); }
 .durum.bekliyor { background: var(--bekle-acik); color: color-mix(in srgb, var(--bekle) 80%, var(--color-fg)); }
 .tur { font-size: 11px; color: var(--soluk); border: 1px solid var(--cizgi); border-radius: 5px; padding: 0 6px; white-space: nowrap; font-weight: 600; }
+.tur.ihtimal { color: var(--vurgu); border-color: color-mix(in srgb, var(--vurgu) 40%, var(--cizgi)); background: var(--vurgu-acik); }
+.havuz { display: block; font-size: 10.5px; color: var(--soluk); font-weight: 500; white-space: nowrap; }
+.kupon-beklenen { margin: -2px 0 0; }
 
 /* Listeler */
 .liste { container-type: inline-size; padding: 6px 8px 4px; }
@@ -533,6 +536,7 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
         </select>
         <span class="sayac" data-draw="kuponSayac">—</span>
       </div>
+      <p class="not kupon-beklenen" data-draw="kuponBeklenen" data-source="kuponlar"></p>
       <div class="kart liste">
         <div class="ls-bas" aria-hidden="true">
           <span>Tarih</span><span>Kupon</span><span>Ayaklar</span><span class="sag">Tutar</span><span class="sag">Ayak</span><span class="sag">İkramiye</span><span>Durum</span>
@@ -967,7 +971,7 @@ dash.calc("durumlar", {
       .sort((a, b) => a.tarih !== b.tarih ? (a.tarih < b.tarih ? 1 : -1) : 0);
   };
   A.listeYenile = {
-    kupon: () => { dash.draw("kuponListe"); dash.draw("kuponSayac"); dash.draw("sayfaci"); },
+    kupon: () => { dash.draw("kuponListe"); dash.draw("kuponSayac"); dash.draw("kuponBeklenen"); dash.draw("sayfaci"); },
     gunun: () => { dash.draw("gununListe"); dash.draw("sayfaci"); },
     ders: () => { dash.draw("dersListe"); dash.draw("dersSuzgec"); dash.draw("dersBaslik"); dash.draw("sayfaci"); }
   };
@@ -1445,6 +1449,25 @@ dash.calc("durumlar", {
     const l = A.kuponSuz();
     el.textContent = l ? `${A.sayi(l.length)} kupon` : "—";
   });
+  // Motorun tutma ihtimali: hesaba giren kuponda gösterilir; seçili kuponlarda beklenen ile gerçekleşen karşılaştırılır.
+  A.yuzdeYaz = (v) => "%" + v.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+  dash.draw("kuponBeklenen", (el) => {
+    const l = A.kuponSuz();
+    if (!l) { el.textContent = ""; return; }
+    const hk = A.hesapKimlik();
+    const s = l.filter((r) => hk.has(r.id) && (r.durum === "Tuttu" || r.durum === "Yattı"));
+    const p = s.filter((r) => r.isabet_yuzde != null);
+    if (!p.length) { el.textContent = ""; return; }
+    const bek = p.reduce((t, r) => t + r.isabet_yuzde / 100, 0);
+    const tut = p.filter((r) => r.durum === "Tuttu").length;
+    const eksik = s.length - p.length;
+    el.replaceChildren(
+      document.createTextNode("Tutma ihtimali: motorun hesaba giren kupon için verdiği olasılık. Bu seçimde sonuçlanan " + A.sayi(p.length) + " kuponun ihtimalleri toplamı "),
+      A.el("b", null, bek.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " kupon"),
+      document.createTextNode(" tutmasını bekliyordu; gerçekte "),
+      A.el("b", null, A.sayi(tut) + " kupon"),
+      document.createTextNode(" tuttu." + (eksik ? " (" + A.sayi(eksik) + " kuponda ihtimal yazılmamış.)" : "")));
+  });
 
   dash.draw("kuponListe", (el) => {
     const k = dash.data("kuponlar");
@@ -1459,6 +1482,7 @@ dash.calc("durumlar", {
       kup.append(A.el("div", "ls-ad", r.sehir + " · " + r.bahis));
       const alt = A.el("div", "ls-alt"); alt.append(A.el("span", "tur", r.kupon_turu));
       if (disari) alt.append(A.el("span", "tur disari-e", "Hesaba girmiyor"));
+      else if (r.isabet_yuzde != null && r.durum !== "İptal") alt.append(A.isaret(A.el("span", "tur ihtimal", "Tutma ihtimali " + A.yuzdeYaz(r.isabet_yuzde)), "kuponlar", "isabet_yuzde", "id", r.id));
       alt.append(A.el("span", "mini", A.gun(r.tarih) + (r.tutar != null ? " · " + A.tl(r.tutar) : "") + (r.tutan_ayak != null ? " · " + r.tutan_ayak + "/" + r.ayak_sayisi + " ayak" : "")));
       kup.append(alt);
       const ayak = A.el("div", "tam"); ayak.append(A.ayaklar(r));
@@ -1467,6 +1491,10 @@ dash.calc("durumlar", {
       if (r.tutan_ayak != null) A.isaret(ta, "kuponlar", "tutan_ayak", "id", r.id);
       const ik = A.isaret(A.el("span", "sag" + (r.ikramiye > 0 ? " iyi" : ""), r.ikramiye == null ? "" : r.ikramiye > 0 ? A.tl(r.ikramiye) : "—"), "kuponlar", "ikramiye", "id", r.id);
       if (r.ikramiye > 0) ik.style.fontWeight = "700";
+      else if (r.durum === "Yattı" && r.havuz_odedi > 0) {
+        ik.title = "Kupon tutsaydı alınacak ikramiye (altılının ödediği)";
+        ik.append(A.el("span", "havuz", "tutsaydı " + A.tl(r.havuz_odedi)));
+      }
       const du = A.el("span"); du.append(A.el("span", "durum " + A.durumSinif(r.durum), r.durum));
       s.append(A.el("span", "kucuk-gizle", A.gun(r.tarih)), kup, ayak, tutar, ta, ik, du);
       if (r.not || r.gerekce || r.bilinen_ayak || r.durum_not) {
