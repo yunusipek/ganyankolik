@@ -1453,7 +1453,7 @@ dash.calc("durumlar", {
   A.yuzdeYaz = (v) => "%" + v.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
   dash.draw("kuponBeklenen", (el) => {
     const l = A.kuponSuz();
-    if (!l) { el.textContent = ""; return; }
+    if (!l || A.filtre.durum) { el.textContent = ""; return; }
     const hk = A.hesapKimlik();
     const s = l.filter((r) => hk.has(r.id) && (r.durum === "Tuttu" || r.durum === "Yattı"));
     const p = s.filter((r) => r.isabet_yuzde != null);
