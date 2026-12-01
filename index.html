@@ -239,6 +239,9 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
 .ls-detay b:first-child { margin-top: 0; }
 .g-bas, .g { grid-template-columns: 4.2rem minmax(0, 13rem) 4.6rem minmax(0, 1.1fr) minmax(0, 1fr) 5.6rem; }
 .g-not { font-size: 11.5px; color: var(--soluk); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ls.disari > *:not(.ls-detay) { opacity: .5; }
+.ls.disari:hover > *:not(.ls-detay) { opacity: .85; }
+.tur.disari-e { border-style: dashed; }
 .tahmin { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 13px; }
 @container (max-width: 720px) {
   .ls-bas { display: none; }
@@ -371,12 +374,12 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
         <div class="kart kpi" id="kpi-yatirilan">
           <div class="kpi-ust"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>Yatırılan</div>
           <div class="kpi-v dash-skeleton" data-draw="ozetSayi" data-k="yatirilan" data-source="ozet" data-field="yatirilan" data-row="0">—</div>
-          <div class="kpi-a"><span data-draw="ozetSayi" data-k="sonuclanan" data-source="ozet" data-field="sonuclanan" data-row="0">—</span> sonuçlanan kupon</div>
+          <div class="kpi-a"><span data-draw="ozetSayi" data-k="sonuclanan" data-source="ozet" data-field="sonuclanan" data-row="0">—</span> sonuçlanan altılı</div>
         </div>
         <div class="kart kpi" id="kpi-kazanilan">
           <div class="kpi-ust"><span class="ik turuncu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Kazanılan</div>
           <div class="kpi-v dash-skeleton" data-draw="ozetSayi" data-k="kazanilan" data-source="ozet" data-field="kazanilan" data-row="0">—</div>
-          <div class="kpi-a"><span data-draw="ozetSayi" data-k="tuttu" data-source="ozet" data-field="tuttu" data-row="0">—</span> kupon tuttu</div>
+          <div class="kpi-a"><span data-draw="ozetSayi" data-k="tuttu" data-source="ozet" data-field="tuttu" data-row="0">—</span> altılı tuttu</div>
         </div>
         <div class="kart kpi" id="kpi-ayak">
           <div class="kpi-ust"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Ayak isabeti</div>
@@ -403,7 +406,7 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
           <div class="grafik dash-skeleton" data-draw="kumulatif" data-source="gunluk" data-h="230"></div>
         </div>
         <div class="kart" id="g-durum">
-          <div class="kart-bas"><h2>Kupon durumu</h2><span class="not">Bütün kuponlar</span></div>
+          <div class="kart-bas"><h2>Kupon durumu</h2><span class="not">Altılı başına en yüksek kupon</span></div>
           <div class="halka" data-draw="durumHalka" data-source="durumlar"></div>
           <p class="not" id="tek-kupon" hidden style="margin-top:10px">Kazancın büyük kısmı tek kupondan: <b data-draw="enBuyukAd">—</b> kuponu <b data-draw="enBuyukTutar" data-source="kuponlar" data-field="ikramiye">—</b> verdi.</p>
         </div>
@@ -498,7 +501,7 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
     <!-- KUPONLAR -->
     <section class="sayfa" id="kuponlar" role="tabpanel" aria-labelledby="sekme-kuponlar" hidden>
       <div class="sayfa-bas">
-        <div><h1>Kuponlar</h1><p class="alt-yazi">En yeni üstte. Ayrıntı yapay zekânın gerekçesini açar.</p></div>
+        <div><h1>Kuponlar</h1><p class="alt-yazi">En yeni üstte. Aynı altılıya birden çok kupon yazıldıysa hesaplara yalnız en yüksek tutarlısı girer; diğerleri soluk gösterilir.</p></div>
         <div class="ayak-lejant">
           <span class="lg t"><i>1.</i>5</span> tutan ayak
           <span class="lg y"><i>2.</i>3·7</span> tutmayan
@@ -523,6 +526,10 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
           <option value="K1">K1</option>
           <option value="K2">K2</option>
           <option value="K3">K3</option>
+        </select>
+        <select class="dash-select" id="f-hesap" aria-label="Hesaba girenler">
+          <option value="">Bütün kuponlar</option>
+          <option value="1">Yalnız hesaba girenler</option>
         </select>
         <span class="sayac" data-draw="kuponSayac">—</span>
       </div>
@@ -642,7 +649,7 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
       }
       return kap;
     },
-    filtre: { sehir: "", durum: "", tur: "", ders: "" },
+    filtre: { sehir: "", durum: "", tur: "", ders: "", hesap: "" },
     boyut: { kupon: 10, gunun: 10, ders: 6 },
     sayfa: { kupon: 0, gunun: 0, ders: 0 },
     at: { tarih: null, sehir: null, kosu: null },
@@ -655,8 +662,9 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
 dash.calc("ozet", {
   inputs: ["kuponlar"],
   title: "Kupon özeti",
-  description: "Sonuçlanan kuponların (Tuttu ya da Yattı) sayısı ve TL toplamları; Bekliyor ve İptal sayılmaz. Ortalama ayak: altı ayaklı sonuçlanan kuponlarda tutan ayak ortalaması. Bekleyen: en son kupon gününde Bekliyor olanlar.",
-  fn: (kuponlar) => {
+  description: "Sonuçlanan kuponların (Tuttu ya da Yattı) sayısı ve TL toplamları; Bekliyor ve İptal sayılmaz. Ortalama ayak: altı ayaklı sonuçlanan kuponlarda tutan ayak ortalaması. Bekleyen: en son kupon gününde Bekliyor olanlar. Aynı altılı (tarih, şehir, bahis) için birden çok kupon varsa yalnız en yüksek tutarlısı sayılır (eşitlikte kombinasyonu büyük olan, o da eşitse tablodaki ilki); İptal satırları seçime girmez.",
+  fn: (tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
     const sonuc = kuponlar.filter((r) => r.durum === "Tuttu" || r.durum === "Yattı");
     const tuttu = sonuc.filter((r) => r.durum === "Tuttu").length;
     const yatirilan = sonuc.reduce((t, r) => t + (r.tutar || 0), 0);
@@ -680,8 +688,9 @@ dash.calc("ozet", {
 dash.calc("gunluk", {
   inputs: ["kuponlar"],
   title: "Günlük ve biriken net sonuç",
-  description: "Sonuçlanan kuponlar tarihe göre toplanır; biriken net, ilk günden o güne kadarki net toplamı.",
-  fn: (kuponlar) => {
+  description: "Sonuçlanan kuponlar tarihe göre toplanır; biriken net, ilk günden o güne kadarki net toplamı. Aynı altılı (tarih, şehir, bahis) için birden çok kupon varsa yalnız en yüksek tutarlısı sayılır (eşitlikte kombinasyonu büyük olan, o da eşitse tablodaki ilki); İptal satırları seçime girmez.",
+  fn: (tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
     const gunler = new Map();
     for (const r of kuponlar) {
       if (r.durum !== "Tuttu" && r.durum !== "Yattı") continue;
@@ -701,8 +710,9 @@ dash.calc("gunluk", {
 dash.calc("ayak_dagilimi", {
   inputs: ["kuponlar"],
   title: "Tutan ayak sayısı dağılımı",
-  description: "Sonuçlanan altı ayaklı kuponların kaçında 0, 1, … 6 ayak tuttu ('Bilinen ayak' sütunundaki x/6).",
-  fn: (kuponlar) => {
+  description: "Sonuçlanan altı ayaklı kuponların kaçında 0, 1, … 6 ayak tuttu ('Bilinen ayak' sütunundaki x/6). Aynı altılı (tarih, şehir, bahis) için birden çok kupon varsa yalnız en yüksek tutarlısı sayılır (eşitlikte kombinasyonu büyük olan, o da eşitse tablodaki ilki); İptal satırları seçime girmez.",
+  fn: (tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
     const say = [0, 0, 0, 0, 0, 0, 0];
     for (const r of kuponlar) {
       if ((r.durum === "Tuttu" || r.durum === "Yattı") && r.ayak_sayisi === 6 && r.tutan_ayak != null) say[r.tutan_ayak] += 1;
@@ -714,8 +724,9 @@ dash.calc("ayak_dagilimi", {
 dash.calc("sehirler", {
   inputs: ["kuponlar"],
   title: "Şehir bazında kupon sonuçları",
-  description: "Sonuçlanan kuponlar şehre göre toplanır: kupon sayısı, tutan, yatırılan, kazanılan, net.",
-  fn: (kuponlar) => {
+  description: "Sonuçlanan kuponlar şehre göre toplanır: kupon sayısı, tutan, yatırılan, kazanılan, net. Aynı altılı (tarih, şehir, bahis) için birden çok kupon varsa yalnız en yüksek tutarlısı sayılır (eşitlikte kombinasyonu büyük olan, o da eşitse tablodaki ilki); İptal satırları seçime girmez.",
+  fn: (tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
     const m = new Map();
     for (const r of kuponlar) {
       if (r.durum !== "Tuttu" && r.durum !== "Yattı") continue;
@@ -731,8 +742,9 @@ dash.calc("sehirler", {
 dash.calc("kupon_turleri", {
   inputs: ["kuponlar"],
   title: "Kupon türüne göre sonuç",
-  description: "Sonuçlanan kuponlar türe göre: sayı, tutan, altı ayaklılarda ortalama tutan ayak, net TL.",
-  fn: (kuponlar) => {
+  description: "Sonuçlanan kuponlar türe göre: sayı, tutan, altı ayaklılarda ortalama tutan ayak, net TL. Aynı altılı (tarih, şehir, bahis) için birden çok kupon varsa yalnız en yüksek tutarlısı sayılır (eşitlikte kombinasyonu büyük olan, o da eşitse tablodaki ilki); İptal satırları seçime girmez.",
+  fn: (tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
     const sira = ["Ana kupon", "Deneme", "Büyük kupon", "K1", "K2", "K3", "Belirtilmemiş"];
     const m = new Map();
     for (const r of kuponlar) {
@@ -816,11 +828,14 @@ dash.calc("ayak_kirilim", {
 dash.calc("durumlar", {
   inputs: ["kuponlar"],
   title: "Kupon durumları",
-  description: "Bütün kuponların duruma göre sayısı ve TL tutarı (Tuttu, Yattı, Bekliyor, İptal).",
-  fn: (kuponlar) => ["Tuttu", "Yattı", "Bekliyor", "İptal"].map((d) => {
-    const l = kuponlar.filter((r) => r.durum === d);
-    return { durum: d, kupon: l.length, tutar: l.reduce((t, r) => t + (r.tutar || 0), 0) };
-  })
+  description: "Duruma göre kupon sayısı ve TL tutarı. Tuttu, Yattı ve Bekliyor: her altılıda yalnız en yüksek tutarlı kupon (eşitlikte kombinasyonu büyük olan, o da eşitse tablodaki ilki). İptal: iptal edilen bütün satırlar.",
+  fn: (tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
+    return ["Tuttu", "Yattı", "Bekliyor", "İptal"].map((d) => {
+      const l = (d === "İptal" ? tum : kuponlar).filter((r) => r.durum === d);
+      return { durum: d, kupon: l.length, tutar: l.reduce((t, r) => t + (r.tutar || 0), 0) };
+    });
+  }
 });
 </script>
 
@@ -889,11 +904,26 @@ dash.calc("durumlar", {
     const t = DERS_TURLERI.find((x) => x.k === A.filtre.ders) || DERS_TURLERI[0];
     return d.data.filter(t.f);
   };
+  A.hesapKimlik = function () {
+    const k = dash.data("kuponlar");
+    if (k.status !== "ok") return new Set();
+    if (A._hk && A._hk.veri === k.data) return A._hk.set;
+    const m = new Map();
+    for (const r of k.data) {
+      if (r.durum === "İptal") continue;
+      const a = r.tarih + "|" + r.sehir + "|" + r.bahis, o = m.get(a);
+      if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(a, r);
+    }
+    const set = new Set([...m.values()].map((r) => r.id));
+    A._hk = { veri: k.data, set };
+    return set;
+  };
   A.kuponSuz = function () {
     const k = dash.data("kuponlar");
     if (k.status !== "ok") return null;
     const f = A.filtre;
-    return k.data.filter((r) => (!f.sehir || r.sehir === f.sehir) && (!f.durum || r.durum === f.durum) && (!f.tur || r.kupon_turu === f.tur))
+    const hk = A.hesapKimlik();
+    return k.data.filter((r) => (!f.sehir || r.sehir === f.sehir) && (!f.durum || r.durum === f.durum) && (!f.tur || r.kupon_turu === f.tur) && (!f.hesap || hk.has(r.id)))
       .sort((a, b) => a.tarih !== b.tarih ? (a.tarih < b.tarih ? 1 : -1) : 0);
   };
   A.listeYenile = {
@@ -905,13 +935,16 @@ dash.calc("durumlar", {
   const fTur = document.getElementById("f-tur");
   if (fDurum) fDurum.addEventListener("change", () => { A.filtre.durum = fDurum.value; A.sayfa.kupon = 0; A.listeYenile.kupon(); });
   if (fTur) fTur.addEventListener("change", () => { A.filtre.tur = fTur.value; A.sayfa.kupon = 0; A.listeYenile.kupon(); });
+  const fHesap = document.getElementById("f-hesap");
+  if (fHesap) fHesap.addEventListener("change", () => { A.filtre.hesap = fHesap.value; A.sayfa.kupon = 0; A.listeYenile.kupon(); });
 
   dash.onData(() => {
     const o = dash.data("ozet");
     const k = dash.data("kuponlar");
     const tek = document.getElementById("tek-kupon");
     if (tek && o.status === "ok" && k.status === "ok" && o.data[0]) {
-      const en = k.data.reduce((m, r) => (r.ikramiye || 0) > (m ? m.ikramiye || 0 : 0) ? r : m, null);
+      const hk = A.hesapKimlik();
+      const en = k.data.filter((r) => hk.has(r.id) && r.durum === "Tuttu").reduce((m, r) => (r.ikramiye || 0) > (m ? m.ikramiye || 0 : 0) ? r : m, null);
       tek.hidden = !(en && o.data[0].kazanilan > 0 && en.ikramiye / o.data[0].kazanilan > 0.5);
     }
   });
@@ -954,7 +987,8 @@ dash.calc("durumlar", {
   function enBuyuk() {
     const k = dash.data("kuponlar");
     if (k.status !== "ok") return null;
-    return k.data.reduce((m, r) => (r.ikramiye || 0) > (m ? m.ikramiye || 0 : 0) ? r : m, null);
+    const hk = A.hesapKimlik();
+    return k.data.filter((r) => hk.has(r.id) && r.durum === "Tuttu").reduce((m, r) => (r.ikramiye || 0) > (m ? m.ikramiye || 0 : 0) ? r : m, null);
   }
   dash.draw("enBuyukAd", (el) => { const en = enBuyuk(); el.textContent = en ? A.gun(en.tarih) + " " + en.sehir + " " + en.bahis : "—"; });
   dash.draw("enBuyukTutar", (el) => {
@@ -1379,10 +1413,12 @@ dash.calc("durumlar", {
     const l = A.kuponSuz();
     if (!l.length) { el.replaceChildren(A.el("p", "not", "Bu seçime uyan kupon yok.")); return; }
     el.replaceChildren(...dilim(l, "kupon").map((r) => {
-      const s = A.el("div", "ls"); s.id = "kupon-" + r.id;
+      const disari = r.durum !== "İptal" && !A.hesapKimlik().has(r.id);
+      const s = A.el("div", "ls" + (disari ? " disari" : "")); s.id = "kupon-" + r.id;
       const kup = A.el("div");
       kup.append(A.el("div", "ls-ad", r.sehir + " · " + r.bahis));
       const alt = A.el("div", "ls-alt"); alt.append(A.el("span", "tur", r.kupon_turu));
+      if (disari) alt.append(A.el("span", "tur disari-e", "Hesaba girmiyor"));
       alt.append(A.el("span", "mini", A.gun(r.tarih) + (r.tutar != null ? " · " + A.tl(r.tutar) : "") + (r.tutan_ayak != null ? " · " + r.tutan_ayak + "/" + r.ayak_sayisi + " ayak" : "")));
       kup.append(alt);
       const ayak = A.el("div", "tam"); ayak.append(A.ayaklar(r));
