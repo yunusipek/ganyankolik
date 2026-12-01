@@ -263,13 +263,27 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
 .mini-kpi .kpi-v { font-size: 19px; margin: 0; }
 .mini-kpi .kpi-a { font-size: 11px; }
 
-/* Dersler */
-.ders { padding: 10px 0; border-top: 1px solid var(--cizgi); font-size: 12px; line-height: 1.55; }
+/* Dersler: metin olduğu gibi; yalnızca bölümlere ayrılıp başlık, alıntı ve rakam vurgusu eklenir */
+.ders { padding: 12px 0 10px; border-top: 1px solid var(--cizgi); font-size: 12.5px; line-height: 1.6; }
 .ders:first-child { border-top: 0; padding-top: 2px; }
-.ders-bas { display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--soluk); font-weight: 600; margin-bottom: 3px; }
-.ders-sehir { color: var(--vurgu); background: var(--vurgu-acik); padding: 0 7px; border-radius: 5px; font-weight: 700; }
-.ders-m { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.ders.acik .ders-m { display: block; }
+.ders-bas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--soluk); margin-bottom: 8px; }
+.ders-tarih { font-weight: 700; color: var(--color-fg); }
+.ders-sehir { color: var(--vurgu); background: var(--vurgu-acik); padding: 1px 7px; border-radius: 5px; font-weight: 700; }
+.ders-rozet { color: var(--arti); background: var(--arti-acik); padding: 1px 7px; border-radius: 5px; font-weight: 700; }
+.ders-kaynak { margin-left: auto; text-align: right; }
+.ders-m { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.ders.kapali .ders-m { max-height: 190px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.dp { padding-left: 11px; border-left: 2px solid var(--cizgi); }
+.dp.giris { border-left-color: transparent; padding-left: 0; }
+.dp-e { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--soluk); margin-bottom: 1px; }
+.dp-e .dp-p { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.dp-e .dp-ik { font-size: 0; }
+.dp.kural { background: var(--vurgu-acik); border-left-color: var(--vurgu); border-radius: 0 8px 8px 0; padding: 7px 10px 8px 11px; }
+.dp.kural .dp-e { color: var(--vurgu); }
+.dp.talep { border-left-color: color-mix(in srgb, var(--vurgu) 45%, var(--cizgi)); }
+.dp b { font-weight: 700; color: var(--color-fg); }
+.alinti { display: block; font-style: italic; color: var(--color-fg); background: var(--zemin); border-radius: 6px; padding: 5px 9px; margin: 2px 0 4px; }
+.ders-ac { margin-top: 6px; }
 
 /* At puanları */
 .at { border-bottom: 1px solid var(--cizgi); }
@@ -1355,21 +1369,62 @@ dash.calc("durumlar", {
     }));
   });
 
+  // Dersler: metnin kendisi değişmez; "Etiket (açıklama):" ile başlayan cümlelerden bölümlere ayrılır.
+  const DERS_ETIKET = /(^|[.;!?]['’)]?\s+)([A-ZÇĞİÖŞÜ][\wÇĞİÖŞÜçğıöşüâîû'’+\/-]*(?: [\wÇĞİÖŞÜçğıöşüâîû'’+\/-]+){0,5}?)(\s\((?:[^()]|\([^()]{0,80}\)){0,200}\))?:\s/g;
+  const DERS_VURGU = /%\d+(?:[.,]\d+)?|×\s?\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s?katı?(?=[\s.,;)]|$)|\b\d\/6\b|\d{1,3}(?:\.\d{3})+(?:,\d+)?\s?TL/g;
+  function dersVurgula(metin) {
+    const parca = []; let son = 0;
+    for (const m of metin.matchAll(DERS_VURGU)) {
+      if (m.index > son) parca.push(document.createTextNode(metin.slice(son, m.index)));
+      parca.push(A.el("b", null, m[0])); son = m.index + m[0].length;
+    }
+    if (son < metin.length) parca.push(document.createTextNode(metin.slice(son)));
+    return parca;
+  }
+  function dersIcerik(metin) {
+    const q = metin.match(/^(\s*)'(.+?)'(?=[\s.,;)]|$)/s);
+    if (!q) return dersVurgula(metin);
+    return [document.createTextNode(q[1]), A.el("span", "alinti", "'" + q[2] + "'"), ...dersVurgula(metin.slice(q[0].length))];
+  }
+  function dersBolumleri(metin) {
+    const bas = [];
+    for (const m of metin.matchAll(DERS_ETIKET)) bas.push({ i: m.index + m[1].length, ad: m[2], ac: m[3] || "", uz: m[2].length + (m[3] || "").length + 1 });
+    const b = [];
+    if (!bas.length || bas[0].i > 0) b.push({ ad: null, metin: metin.slice(0, bas.length ? bas[0].i : metin.length) });
+    bas.forEach((x, j) => b.push({ ad: x.ad, ac: x.ac, metin: metin.slice(x.i + x.uz, j + 1 < bas.length ? bas[j + 1].i : metin.length) }));
+    return b;
+  }
   dash.draw("dersListe", (el) => {
     const s = dash.data("dersler");
     if (s.status !== "ok") { A.bos(el, s.status, "Dersler yüklenemedi."); return; }
     el.classList.remove("dash-skeleton");
     el.replaceChildren(...dilim(s.data, "ders").map((r) => {
-      const k = A.el("div", "ders"); k.id = "ders-" + r.id;
+      const k = A.el("article", "ders"); k.id = "ders-" + r.id;
       const bas = A.el("div", "ders-bas");
+      bas.append(A.el("span", "ders-tarih", A.gun(r.tarih)));
       if (r.sehir) bas.append(A.el("span", "ders-sehir", r.sehir));
-      bas.append(A.el("span", null, [A.gun(r.tarih), r.kaynak].filter(Boolean).join(" · ")));
-      const m = A.el("div", "ders-m", r.ders);
+      if (/\bKURAL\b/.test(r.ders)) bas.append(A.el("span", "ders-rozet", "Yeni kural"));
+      if (r.kaynak) bas.append(A.el("span", "ders-kaynak", r.kaynak));
+      const m = A.el("div", "ders-m");
       m.dataset.source = "dersler"; m.dataset.field = "ders"; m.dataset.where = "id=" + A.kod(r.id);
+      for (const p of dersBolumleri(r.ders)) {
+        if (!p.ad && !p.metin.trim()) { m.append(document.createTextNode(p.metin)); continue; }
+        const tur = !p.ad ? "giris" : /^(KURAL|DÜZELTME|UYGULAMA|Model ayarı)/.test(p.ad) ? "kural" : /^Sertaç/.test(p.ad) ? "talep" : "";
+        const d = A.el("div", "dp" + (tur ? " " + tur : ""));
+        if (p.ad) {
+          const e = A.el("span", "dp-e", p.ad);
+          if (p.ac) e.append(A.el("span", "dp-p", p.ac));
+          e.append(A.el("span", "dp-ik", ":"));
+          d.append(e);
+        }
+        d.append(...dersIcerik(p.metin));
+        m.append(d);
+      }
       k.append(bas, m);
-      if (r.ders.length > 240) {
-        const d = A.el("button", "bag", "Devamı"); d.type = "button"; d.setAttribute("aria-expanded", "false");
-        d.addEventListener("click", () => { const a = k.classList.toggle("acik"); d.textContent = a ? "Kısalt" : "Devamı"; d.setAttribute("aria-expanded", a ? "true" : "false"); });
+      if (r.ders.length > 420) {
+        k.classList.add("kapali");
+        const d = A.el("button", "bag ders-ac", "Devamını oku"); d.type = "button"; d.setAttribute("aria-expanded", "false");
+        d.addEventListener("click", () => { const a = !k.classList.toggle("kapali"); d.textContent = a ? "Kısalt" : "Devamını oku"; d.setAttribute("aria-expanded", a ? "true" : "false"); });
         k.append(d);
       }
       return k;
