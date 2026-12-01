@@ -237,7 +237,8 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
 .ls-detay { grid-column: 1 / -1; font-size: 12px; line-height: 1.6; background: color-mix(in srgb, var(--color-fg) 4%, var(--color-panel)); border-radius: 8px; padding: 8px 12px; white-space: pre-wrap; margin-top: 4px; }
 .ls-detay b { display: block; font-weight: 700; margin-top: 6px; }
 .ls-detay b:first-child { margin-top: 0; }
-.g-bas, .g { grid-template-columns: 4.2rem minmax(0, 1fr) minmax(0, 5rem) 5.6rem; }
+.g-bas, .g { grid-template-columns: 4.2rem minmax(0, 13rem) 4.6rem minmax(0, 1.1fr) minmax(0, 1fr) 5.6rem; }
+.g-not { font-size: 11.5px; color: var(--soluk); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tahmin { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; font-size: 13px; }
 @container (max-width: 720px) {
   .ls-bas { display: none; }
@@ -284,6 +285,20 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
 .dp b { font-weight: 700; color: var(--color-fg); }
 .alinti { display: block; font-style: italic; color: var(--color-fg); background: var(--zemin); border-radius: 6px; padding: 5px 9px; margin: 2px 0 4px; }
 .ders-ac { margin-top: 6px; }
+.ders-izgara { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 12px; align-items: start; }
+.ders-izgara > .kart:first-child { max-width: 980px; }
+.ders-yan { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 12px; }
+.ders-suz { display: flex; flex-direction: column; gap: 3px; }
+.ders-suz button { appearance: none; border: 0; background: none; font: inherit; color: var(--color-fg); display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; cursor: pointer; text-align: left; font-size: 12.5px; }
+.ders-suz button:hover { background: var(--zemin); }
+.ders-suz button[aria-pressed="true"] { background: var(--vurgu-acik); color: var(--vurgu); font-weight: 700; }
+.ders-suz b { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--soluk); font-weight: 600; }
+.ders-suz button[aria-pressed="true"] b { color: var(--vurgu); }
+@media (max-width: 1000px) {
+  .ders-izgara { grid-template-columns: minmax(0, 1fr); }
+  .ders-yan { order: -1; position: static; }
+  .ders-suz { flex-direction: row; flex-wrap: wrap; }
+}
 
 /* At puanları */
 .at { border-bottom: 1px solid var(--cizgi); }
@@ -322,7 +337,9 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
       <button class="sekme" role="tab" id="sekme-kuponlar" data-hedef="kuponlar" aria-selected="false" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M10 5v12"/></svg>Kuponlar</button>
       <button class="sekme" role="tab" id="sekme-tahmin" data-hedef="tahmin" aria-selected="false" tabindex="-1">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/></svg>Tahminler ve dersler</button>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/></svg>Günün tahminleri</button>
+      <button class="sekme" role="tab" id="sekme-dersler" data-hedef="dersler" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Dersler</button>
       <button class="sekme" role="tab" id="sekme-atlar" data-hedef="atlar" aria-selected="false" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h16M4 18h7"/></svg>At puanları</button>
     </nav>
@@ -516,28 +533,40 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
       </div>
     </section>
 
-    <!-- TAHMİNLER VE DERSLER -->
+    <!-- GÜNÜN TAHMİNLERİ -->
     <section class="sayfa" id="tahmin" role="tabpanel" aria-labelledby="sekme-tahmin" hidden>
       <div class="sayfa-bas">
-        <div><h1>Tahminler ve dersler</h1><p class="alt-yazi">Günün ikilisi / çiftesi tahminleri ve sonuçlardan çıkarılan dersler</p></div>
+        <div><h1>Günün tahminleri</h1><p class="alt-yazi">Yapay zekânın her gün verdiği günün ikilisi ve günün çiftesi tahminleri</p></div>
         <span class="cip" style="--x:0" data-draw="gununCip">—</span>
       </div>
-      <div class="ikili">
-        <div class="kart liste" id="tahminler">
-          <div class="kart-bas" style="padding:6px 10px 4px"><h2>Günün ikilisi ve çiftesi</h2><span class="not">En yeni üstte</span></div>
-          <div class="ls-bas g-bas" aria-hidden="true"><span>Tarih</span><span>Koşu</span><span>Tahmin</span><span>Durum</span></div>
-          <div data-draw="gununListe" data-source="gunun_bahisleri"></div>
-          <div class="sayfaci" data-draw="sayfaci" data-liste="gunun"></div>
-        </div>
-        <div class="kart" id="dersler">
-          <div class="kart-bas"><h2>Yapay zekânın dersleri</h2><span class="not">En yeni üstte</span></div>
+      <div class="mini-kpiler" data-draw="gununKartlari" data-source="gunun_bahisleri"></div>
+      <div class="kart liste" id="tahminler">
+        <div class="kart-bas" style="padding:6px 10px 4px"><h2>Bütün tahminler</h2><span class="not">En yeni üstte · Ayrıntı'da gerekçe</span></div>
+        <div class="ls-bas g-bas" aria-hidden="true"><span>Tarih</span><span>Koşu</span><span>Tahmin</span><span>Atlar ve puanları</span><span>Sonuç</span><span>Durum</span></div>
+        <div data-draw="gununListe" data-source="gunun_bahisleri"></div>
+        <div class="sayfaci" data-draw="sayfaci" data-liste="gunun"></div>
+      </div>
+    </section>
+
+    <!-- DERSLER -->
+    <section class="sayfa" id="dersler" role="tabpanel" aria-labelledby="sekme-dersler" hidden>
+      <div class="sayfa-bas">
+        <div><h1>Yapay zekânın dersleri</h1><p class="alt-yazi">Sonuçlardan ve Sertaç'ın isteklerinden çıkarılan dersler ve kurallar</p></div>
+      </div>
+      <div class="ders-izgara">
+        <div class="kart" id="ders-kart">
+          <div class="kart-bas"><h2 data-draw="dersBaslik">Bütün dersler</h2><span class="not">En yeni üstte</span></div>
           <div data-draw="dersListe" data-source="dersler"></div>
           <div class="sayfaci" data-draw="sayfaci" data-liste="ders"></div>
+        </div>
+        <div class="kart ders-yan">
+          <h3>Göster</h3>
+          <div class="ders-suz" data-draw="dersSuzgec" data-source="dersler"></div>
+          <p class="not">"Yeni kural" etiketli derslerde yapay zekânın bundan sonra uyacağı kural mavi kutuda yazılı.</p>
         </div>
       </div>
     </section>
 
-    <!-- AT PUANLARI -->
     <section class="sayfa" id="atlar" role="tabpanel" aria-labelledby="sekme-atlar" hidden>
       <div class="sayfa-bas">
         <div><h1>At puanları</h1><p class="alt-yazi">Yapay zekânın her ata verdiği puan (0–200). Ata dokununca yorumu açılır. Son dört yarış günü.</p></div>
@@ -611,8 +640,8 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
       }
       return kap;
     },
-    filtre: { sehir: "", durum: "", tur: "" },
-    boyut: { kupon: 10, gunun: 9, ders: 5 },
+    filtre: { sehir: "", durum: "", tur: "", ders: "" },
+    boyut: { kupon: 10, gunun: 10, ders: 6 },
     sayfa: { kupon: 0, gunun: 0, ders: 0 },
     at: { tarih: null, sehir: null, kosu: null },
     grafikler: ["kumulatif", "kivilcim", "dikey", "ayakGrafik", "durumHalka"]
@@ -844,6 +873,20 @@ dash.calc("durumlar", {
   window.addEventListener("beforeprint", () => { if (onceki) return; onceki = sayfalar.map((s) => s.hidden); sayfalar.forEach((s) => { s.hidden = false; }); });
   window.addEventListener("afterprint", () => { if (!onceki) return; sayfalar.forEach((s, i) => { s.hidden = onceki[i]; }); onceki = null; });
 
+  const DERS_TURLERI = [
+    { k: "", ad: "Bütün dersler", f: () => true },
+    { k: "kural", ad: "Yeni kural içerenler", f: (r) => /\bKURAL\b/.test(r.ders) },
+    { k: "talep", ad: "Sertaç'ın istekleri", f: (r) => /^Sertaç/.test(r.ders) },
+    { k: "sonuc", ad: "Kupon sonuçları", f: (r) => /^Kupon sonucu/.test(r.ders) },
+    { k: "diger", ad: "Diğer analizler", f: (r) => !/^Sertaç|^Kupon sonucu/.test(r.ders) }
+  ];
+  A.dersTurleri = DERS_TURLERI;
+  A.dersSuz = function () {
+    const d = dash.data("dersler");
+    if (d.status !== "ok") return null;
+    const t = DERS_TURLERI.find((x) => x.k === A.filtre.ders) || DERS_TURLERI[0];
+    return d.data.filter(t.f);
+  };
   A.kuponSuz = function () {
     const k = dash.data("kuponlar");
     if (k.status !== "ok") return null;
@@ -854,7 +897,7 @@ dash.calc("durumlar", {
   A.listeYenile = {
     kupon: () => { dash.draw("kuponListe"); dash.draw("kuponSayac"); dash.draw("sayfaci"); },
     gunun: () => { dash.draw("gununListe"); dash.draw("sayfaci"); },
-    ders: () => { dash.draw("dersListe"); dash.draw("sayfaci"); }
+    ders: () => { dash.draw("dersListe"); dash.draw("dersSuzgec"); dash.draw("dersBaslik"); dash.draw("sayfaci"); }
   };
   const fDurum = document.getElementById("f-durum");
   const fTur = document.getElementById("f-tur");
@@ -1243,6 +1286,27 @@ dash.calc("durumlar", {
     const s = gununToplam();
     el.textContent = s ? `Tahmin isabeti ${A.yuzde(s.n ? s.t / s.n : null)} · ${A.sayi(s.t)} / ${A.sayi(s.n)}` : "—";
   });
+  dash.draw("gununKartlari", (el) => {
+    const g = dash.data("gunun_bahisleri");
+    if (g.status !== "ok") { A.bos(el, g.status, "—"); return; }
+    el.classList.remove("dash-skeleton");
+    const say = (bahis) => { const l = g.data.filter((r) => (!bahis || r.bahis === bahis) && (r.tuttu === "Tuttu" || r.tuttu === "Tutmadı")); return { n: l.length, t: l.filter((r) => r.tuttu === "Tuttu").length }; };
+    const ik = say("Günün ikilisi"), ci = say("Günün çiftesi"), hep = say(null);
+    const bek = g.data.filter((r) => r.tuttu === "Bekliyor").length;
+    const kart = (renk, yol, deger, alt) => {
+      const k = A.el("div", "kart mini-kpi");
+      const i = A.el("span", "ik " + renk);
+      i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${yol}</svg>`;
+      const m = A.el("div"); m.append(A.el("div", "kpi-v", deger), A.el("div", "kpi-a", alt));
+      k.append(i, m); return k;
+    };
+    el.replaceChildren(
+      kart("", '<path d="M4 6h16M4 12h16M4 18h10"/>', A.sayi(g.data.length), "toplam tahmin"),
+      kart("yesil", '<path d="M20 6L9 17l-5-5"/>', A.sayi(hep.t), "tuttu · " + A.sayi(hep.n) + " sonuçlanandan"),
+      kart("", '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/>', A.yuzde(ik.n ? ik.t / ik.n : null), "günün ikilisi isabeti · " + ik.t + "/" + ik.n),
+      kart("", '<path d="M5 12h6M13 12h6M11 8v8M13 8v8"/>', A.yuzde(ci.n ? ci.t / ci.n : null), "günün çiftesi isabeti · " + ci.t + "/" + ci.n),
+      kart("turuncu", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', A.sayi(bek), "sonuç bekliyor"));
+  });
   A.cizimHazir = true;
 })();
 </script>
@@ -1266,7 +1330,8 @@ dash.calc("durumlar", {
   }
   function listeUzunluk(ad) {
     if (ad === "kupon") { const l = A.kuponSuz(); return l ? l.length : 0; }
-    const d = dash.data(ad === "gunun" ? "gunun_bahisleri" : "dersler");
+    if (ad === "ders") { const l = A.dersSuz(); return l ? l.length : 0; }
+    const d = dash.data("gunun_bahisleri");
     return d.status === "ok" ? d.data.length : 0;
   }
 
@@ -1350,11 +1415,13 @@ dash.calc("durumlar", {
       const s = A.el("div", "ls g"); s.id = "gunun-" + r.id;
       const kos = A.el("div");
       kos.append(A.el("div", "ls-ad", r.sehir + " · " + r.bahis));
-      const alt = A.el("div", "ls-alt"); alt.append(A.el("span", null, A.gun(r.tarih) + " · " + r.kosu + ". koşu" + (r.saat ? " · " + r.saat : "")));
+      const alt = A.el("div", "ls-alt"); alt.append(A.el("span", "mini", A.gun(r.tarih) + " ·"), A.el("span", null, r.kosu + ". koşu" + (r.saat ? " · " + r.saat : "")));
       kos.append(alt);
       const t = A.isaret(A.el("span", "tahmin", r.tahmin), "gunun_bahisleri", "tahmin", "id", r.id);
       const du = A.el("span"); du.append(A.el("span", "durum " + A.durumSinif(r.tuttu), r.tuttu));
-      s.append(A.el("span", "kucuk-gizle", A.gun(r.tarih)), kos, t, du);
+      const at = A.el("span", "g-not kucuk-gizle", r.atlar || "—");
+      const so = A.el("span", "g-not kucuk-gizle", r.sonuc || "—");
+      s.append(A.el("span", "kucuk-gizle", A.gun(r.tarih)), kos, t, at, so, du);
       if (r.gerekce || r.atlar || r.sonuc) {
         const detay = A.el("div", "ls-detay"); detay.hidden = true;
         if (r.sonuc) detay.append(A.el("b", null, "Sonuç"), document.createTextNode(r.sonuc));
@@ -1394,11 +1461,29 @@ dash.calc("durumlar", {
     bas.forEach((x, j) => b.push({ ad: x.ad, ac: x.ac, metin: metin.slice(x.i + x.uz, j + 1 < bas.length ? bas[j + 1].i : metin.length) }));
     return b;
   }
+  dash.draw("dersSuzgec", (el) => {
+    const d = dash.data("dersler");
+    if (d.status !== "ok") { A.bos(el, d.status, "—"); return; }
+    el.classList.remove("dash-skeleton");
+    el.replaceChildren(...A.dersTurleri.map((t) => {
+      const b = A.el("button"); b.type = "button";
+      b.setAttribute("aria-pressed", A.filtre.ders === t.k ? "true" : "false");
+      b.append(A.el("span", null, t.ad), A.el("b", null, A.sayi(d.data.filter(t.f).length)));
+      b.addEventListener("click", () => { A.filtre.ders = t.k; A.sayfa.ders = 0; A.listeYenile.ders(); });
+      return b;
+    }));
+  });
+  dash.draw("dersBaslik", (el) => {
+    const t = A.dersTurleri.find((x) => x.k === A.filtre.ders) || A.dersTurleri[0];
+    el.textContent = t.ad;
+  });
   dash.draw("dersListe", (el) => {
     const s = dash.data("dersler");
     if (s.status !== "ok") { A.bos(el, s.status, "Dersler yüklenemedi."); return; }
     el.classList.remove("dash-skeleton");
-    el.replaceChildren(...dilim(s.data, "ders").map((r) => {
+    const l = A.dersSuz();
+    if (!l.length) { el.replaceChildren(A.el("p", "not", "Bu seçime uyan ders yok.")); return; }
+    el.replaceChildren(...dilim(l, "ders").map((r) => {
       const k = A.el("article", "ders"); k.id = "ders-" + r.id;
       const bas = A.el("div", "ders-bas");
       bas.append(A.el("span", "ders-tarih", A.gun(r.tarih)));
