@@ -443,7 +443,7 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-11-30","sehir":"Bursa","bahis
     <!-- İSTATİSTİKLER -->
     <section class="sayfa" id="istatistik" role="tabpanel" aria-labelledby="sekme-istatistik" hidden>
       <div class="sayfa-bas">
-        <div><h1>İstatistikler</h1><p class="alt-yazi">Tablonun bütün geçmişinden. Yeşil çubuk her kartın en iyisi; soluk satırlarda örnek 10'dan az.</p></div>
+        <div><h1>İstatistikler</h1><p class="alt-yazi">Tablonun bütün geçmişinden. Kupon ve ayak istatistiklerinde her altılıdan yalnız en yüksek tutarlı kupon sayılır. Yeşil çubuk her kartın en iyisi; soluk satırlarda örnek 10'dan az.</p></div>
       </div>
       <div class="istat-izgara">
         <div class="kart" id="k-ilk3">
@@ -777,13 +777,36 @@ dash.calc("gunun_ozet", {
 });
 
 dash.calc("at_kirilim", {
-  inputs: ["at_gecmis"],
+  inputs: ["at_gecmis", "kuponlar"],
   title: "At sonuçları kırılımı",
-  description: "Bitiriş sırası belli olan bütün atlar. sira: koşudaki puan sırası (1., 2., …, 6. ve sonrası); etiket: yapay zekânın etiketi; kuponda: kupona yazılıp yazılmadığı. oran = birinci bitirenler / at sayısı; ilk3_oran = ilk üçte bitirenler / at sayısı.",
-  fn: (at_gecmis) => {
+  description: "Bitiriş sırası belli olan atlar. sira: koşudaki puan sırası (1., 2., …, 6. ve sonrası); etiket: yapay zekânın etiketi. kuponda: yalnız hesaba giren kuponların (her altılıda en yüksek tutarlı kupon) koştuğu yarışlardaki atlar; o kuponun ayağına yazılan at 'Kupona yazılan' sayılır. oran = birinci bitirenler / at sayısı; ilk3_oran = ilk üçte bitirenler / at sayısı.",
+  fn: (at_gecmis, tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
+    const bacaklar = [];
+    for (const r of kuponlar) {
+      if (r.durum !== "Tuttu" && r.durum !== "Yattı") continue;
+      const rn = [...String(r.bilinen_ayak || "").matchAll(/R(\d+)/g)].map((m) => +m[1]);
+      const bas = rn.length ? Math.min(...rn) : null;
+      const isb = r.ayak_isabet || "";
+      for (let i = 0; i < 6; i++) {
+        const atlar = String(r["ayak" + (i + 1)] || "").split("-").map((x) => (x.trim().match(/^\d+/) || [])[0]).filter(Boolean);
+        if (!atlar.length) continue;
+        bacaklar.push({ tarih: r.tarih, sehir: r.sehir, kosu: bas != null ? bas + i : null, atlar, tuttu: isb.length === 6 ? isb[i] === "1" : null });
+      }
+    }
+    const yazili = new Map();
+    for (const b of bacaklar) {
+      if (b.kosu == null) continue;
+      const k = b.tarih + "|" + b.sehir + "|" + b.kosu;
+      const set = yazili.get(k) || new Set();
+      b.atlar.forEach((a) => set.add(a));
+      yazili.set(k, set);
+    }
+    const kuponKosu = at_gecmis.filter((r) => yazili.has(r.tarih + "|" + r.sehir + "|" + r.kosu))
+      .map((r) => ({ ...r, kuponda: yazili.get(r.tarih + "|" + r.sehir + "|" + r.kosu).has(String(r.no)) ? "Evet" : "Hayır" }));
     const gruplar = [];
     const ekle = (boyut, grup, sira, sec) => {
-      const l = at_gecmis.filter(sec);
+      const l = (boyut === "kuponda" ? kuponKosu : at_gecmis).filter(sec);
       const kazandi = l.filter((r) => r.bitis === 1).length;
       const ilk3 = l.filter((r) => r.bitis <= 3).length;
       gruplar.push({ anahtar: boyut + "|" + grup, boyut, grup, sira, n: l.length, kazandi, oran: l.length ? kazandi / l.length : null, ilk3, ilk3_oran: l.length ? ilk3 / l.length : null });
@@ -798,11 +821,28 @@ dash.calc("at_kirilim", {
 });
 
 dash.calc("ayak_kirilim", {
-  inputs: ["ayak_sonuclari"],
+  inputs: ["ayak_sonuclari", "kuponlar"],
   title: "Ayak isabeti kırılımı",
-  description: "Kupona at yazılmış ve sonucu belli ayaklar (Ayak Sonuçları sayfası). Kazanan at kupondaysa ayak tuttu. Kırılımlar: ayağa yazılan at sayısı, pist, koşu türü, mesafe, ırk, şehir. oran = tutan / ayak sayısı.",
-  fn: (ayak_sonuclari) => {
-    const l = ayak_sonuclari.filter((r) => r.sonuc === "Tuttu" || r.sonuc === "Tutmadı");
+  description: "Hesaba giren kuponların (her altılıda en yüksek tutarlı kupon, eşitlikte kombinasyonu büyük olan) sonuçlanan ayakları; ayağın tutup tutmadığı kuponun 'Bilinen ayak' sütunundan. Ayağa yazılan at sayısı o kupondan; pist, tür, mesafe ve ırk Ayak Sonuçları sayfasından (koşu orada yoksa o kırılıma girmez). oran = tutan / ayak sayısı.",
+  fn: (ayak_sonuclari, tum) => {
+    const kuponlar = ((l) => { const m = new Map(); for (const r of l) { if (r.durum === "İptal") continue; const k = r.tarih + "|" + r.sehir + "|" + r.bahis; const o = m.get(k); if (!o || (r.tutar || 0) > (o.tutar || 0) || ((r.tutar || 0) === (o.tutar || 0) && (r.kombinasyon || 0) > (o.kombinasyon || 0))) m.set(k, r); } return [...m.values()]; })(tum);
+    const bacaklar = [];
+    for (const r of kuponlar) {
+      if (r.durum !== "Tuttu" && r.durum !== "Yattı") continue;
+      const rn = [...String(r.bilinen_ayak || "").matchAll(/R(\d+)/g)].map((m) => +m[1]);
+      const bas = rn.length ? Math.min(...rn) : null;
+      const isb = r.ayak_isabet || "";
+      for (let i = 0; i < 6; i++) {
+        const atlar = String(r["ayak" + (i + 1)] || "").split("-").map((x) => (x.trim().match(/^\d+/) || [])[0]).filter(Boolean);
+        if (!atlar.length) continue;
+        bacaklar.push({ tarih: r.tarih, sehir: r.sehir, kosu: bas != null ? bas + i : null, atlar, tuttu: isb.length === 6 ? isb[i] === "1" : null });
+      }
+    }
+    const bilgi = new Map(ayak_sonuclari.map((r) => [r.tarih + "|" + r.sehir + "|" + r.kosu, r]));
+    const l = bacaklar.filter((b) => b.tuttu != null).map((b) => {
+      const x = (b.kosu != null && bilgi.get(b.tarih + "|" + b.sehir + "|" + b.kosu)) || {};
+      return { sehir: b.sehir, kupon_at: b.atlar.length, sonuc: b.tuttu ? "Tuttu" : "Tutmadı", pist: x.pist || "", tur: x.tur || "", irk: x.irk || "", mesafe: x.mesafe ?? null };
+    });
     const gruplar = [];
     const ekle = (boyut, grup, sira, sec) => {
       const s = l.filter(sec);
