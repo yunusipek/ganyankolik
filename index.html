@@ -1721,5 +1721,25 @@ dash.calc("durumlar", {
 })();
 </script>
 
+<script>
+(function () {
+  var iso = "2026-12-02T09:13:24+03:00";
+  var b = document.querySelector('[data-draw="sonGun"]');
+  if (!iso || !b || !b.parentNode) return;
+  var t = new Date(iso);
+  if (isNaN(t)) return;
+  var o = { timeZone: "Europe/Istanbul" };
+  function p(x) { return t.toLocaleString("tr-TR", Object.assign({}, o, x)); }
+  var yazi = p({ day: "numeric", month: "long" }) + " " + p({ weekday: "long" }) + " "
+    + p({ hour: "2-digit", minute: "2-digit", hour12: false });
+  var s = document.createElement("p");
+  s.style.margin = "8px 0 0";
+  s.append("Son güncelleme", document.createElement("br"));
+  var k = document.createElement("b");
+  k.textContent = yazi;
+  s.append(k);
+  b.parentNode.after(s);
+})();
+</script>
 </body>
 </html>
