@@ -1721,6 +1721,51 @@ dash.calc("durumlar", {
 })();
 </script>
 
+<style>
+/* GÖRÜNÜM · TJK KIRMIZI (kullanıcı 04.12: "taslak 4 yap"; kaynağı taslaklar/taslak-4.css)
+   statik.py bu dosyayı herkese açık sitenin sonuna ekler; düzen aynı, yalnız renkler.
+   Sol menü TJK kırmızısı, grafik çubukları antrasit, tuttu yeşil, yattı TJK kırmızısı. */
+body { background: #ecebea !important; }
+body:has(.ak[data-tema="koyu"]) { background: #0f0f10 !important; }
+.ak[data-tema="acik"] {
+  --color-bg: #f3f2f0; --color-panel: #ffffff; --color-fg: #1e1e20; --color-fg-muted: #6b6b70; --color-border-line: #e4e2df;
+  --cds-chart-axis: #cfcdc9; --cds-chart-grid: #eeedea; --cds-chart-reference: #9d9b97;
+  --zemin: #f5f4f2;
+  --vurgu: #3a3b40; --vurgu-acik: #ecebe9;
+  --arti: #2f8a3b; --arti-acik: #e4f2e5;
+  --eksi: #c8102e; --eksi-acik: #fbe3e6;
+  --bekle: #d89a00; --bekle-acik: #fbf0d4;
+  --gri: #b1aea8;
+  --kirmizi: #c8102e; --kirmizi-koyu: #9e0c22;
+}
+.ak[data-tema="koyu"] {
+  --color-bg: #0f0f10; --color-panel: #1a1a1c; --color-fg: #eeeeef; --color-fg-muted: #a0a0a6; --color-border-line: #2c2c30;
+  --zemin: #121213;
+  --vurgu: #c9cad0; --vurgu-acik: #26262a;
+  --arti: #48c062; --arti-acik: rgba(72,192,98,.14);
+  --eksi: #f2485f; --eksi-acik: rgba(242,72,95,.14);
+  --bekle: #f2b62e; --bekle-acik: rgba(242,182,46,.14);
+  --gri: #5d5d63;
+  --kirmizi: #a80d26; --kirmizi-koyu: #6e0817;
+}
+/* Kırmızı sol menü */
+.ak { --yan-yazi: #ffffff; --yan-soluk: rgba(255,255,255,.78); --yan-ust: rgba(255,255,255,.12); }
+.yan { background: linear-gradient(180deg, var(--kirmizi), var(--kirmizi-koyu)); border-right: 0; }
+.logo-k { background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.logo-k svg path, .logo-k svg * { stroke: var(--kirmizi); }
+.sekme[aria-selected="true"] { background: #ffffff; color: var(--kirmizi); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.ak[data-tema="koyu"] .sekme[aria-selected="true"] { background: rgba(255,255,255,.95); color: var(--kirmizi-koyu); }
+.tema { background: rgba(0,0,0,.18); }
+.tema button { color: rgba(255,255,255,.8); }
+.tema button[aria-pressed="true"] { background: #ffffff; color: var(--kirmizi); }
+.yan-alt b { color: #ffffff; }
+/* Kırmızı ayrıntılar */
+.bag { color: var(--eksi); }
+.sayfaci button[aria-current="true"] { background: var(--kirmizi); border-color: var(--kirmizi); }
+.sayfaci button:hover:not(:disabled) { border-color: var(--kirmizi); color: var(--kirmizi); }
+.ak h1 { border-left: 4px solid var(--kirmizi); padding-left: 10px; }
+.ak :focus-visible { outline-color: var(--kirmizi); }
+</style>
 <script>
 (function () {
   var iso = "2026-12-04T12:28:12+03:00";
