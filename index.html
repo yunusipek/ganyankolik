@@ -323,6 +323,9 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-12-07","sehir":"Bursa","bahis
 .at-et { color: var(--soluk); white-space: nowrap; }
 .at-bitis { text-align: right; white-space: nowrap; color: var(--soluk); }
 .at-bitis.bir { color: var(--arti); font-weight: 700; }
+.at-no.onde, .at-puan.onde, .at-ad.onde { background: #ff9933; color: #1b1b1b; font-weight: 700; }
+.at-puan.onde { border-radius: 5px; padding: 1px 5px; justify-self: end; }
+.at-ad.onde { border-radius: 5px; padding: 1px 6px; justify-self: start; max-width: 100%; }
 .at-yorum { padding: 4px 8px 12px 2.9rem; font-size: 12px; line-height: 1.6; max-width: 100ch; }
 .et-lejant { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--soluk); }
 .et-lejant span { display: inline-flex; gap: 6px; align-items: center; }
@@ -587,6 +590,7 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-12-07","sehir":"Bursa","bahis
           <span style="--r: var(--arti)">Kazandı</span>
           <span style="--r: var(--vurgu)">Kupona yazıldı</span>
           <span style="--r: var(--gri)">Diğer</span>
+          <span style="--r: #ff9933">Önde koşabilecek tek at</span>
         </div>
       </div>
       <div class="filtre">
@@ -1701,14 +1705,16 @@ dash.calc("durumlar", {
     el.replaceChildren(...l.map((r) => {
       const d = A.el("details", "at"); d.id = "at-" + r.id;
       const sum = A.el("summary");
-      const ad = A.el("span", "at-ad", r.at);
+      // Google tablosundaki turuncu: yorumda "önde koşabilecek tek at" geçen at (No, At, Puan)
+      const onde = (r.yorum || "").includes("önde koşabilecek tek at") ? " onde" : "";
+      const ad = A.el("span", "at-ad" + onde, r.at);
       if (r.kuponda === "Evet") ad.append(A.el("small", null, "KUPONDA"));
       const iz = A.el("div", "iz"); const dol = A.el("div");
       dol.style.width = Math.max(0, (r.puan || 0) / enCok * 100) + "%";
       dol.style.background = r.bitis === 1 ? "var(--arti)" : r.kuponda === "Evet" ? "var(--vurgu)" : "var(--gri)";
       iz.append(dol);
       const bitis = A.el("span", "at-bitis" + (r.bitis === 1 ? " bir" : ""), r.bitis == null ? "–" : r.bitis === 1 ? "1. kazandı" : r.bitis + ". bitirdi");
-      sum.append(A.el("span", "at-no", r.no), ad, iz, A.isaret(A.el("span", "at-puan", r.puan == null ? "—" : A.sayi(r.puan)), "at_puanlari", "puan", "id", r.id), A.el("span", "at-et", r.etiket), bitis);
+      sum.append(A.el("span", "at-no" + onde, r.no), ad, iz, A.isaret(A.el("span", "at-puan" + onde, r.puan == null ? "—" : A.sayi(r.puan)), "at_puanlari", "puan", "id", r.id), A.el("span", "at-et", r.etiket), bitis);
       d.append(sum);
       const y = A.el("div", "at-yorum");
       const ust = [r.kuponda_not ? "Kuponda: " + r.kuponda_not : "", r.galop != null ? "Galop puanı " + A.sayi(r.galop) : ""].filter(Boolean).join(" · ");
