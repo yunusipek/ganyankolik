@@ -262,6 +262,8 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-12-07","sehir":"Bursa","bahis
 .sayfaci button:hover:not(:disabled) { border-color: var(--vurgu); color: var(--vurgu); }
 .sayfaci button:disabled { opacity: .4; cursor: default; }
 .sayfaci button[aria-current="true"] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; opacity: 1; }
+.sayfa-boyu { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; }
+.sayfa-boyu select { font-size: 12px; padding: 4px 8px; }
 .ak :focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
 
 /* Kupon özet şeridi */
@@ -658,7 +660,7 @@ window.__V = {"kuponlar":[{"id":"S2","tarih":"2026-12-07","sehir":"Bursa","bahis
       return kap;
     },
     filtre: { sehir: "", durum: "", tur: "", ders: "", hesap: "" },
-    boyut: { kupon: 10, gunun: 10, ders: 6 },
+    boyut: { kupon: (() => { try { const v = Number(localStorage.getItem("ganyankolik-kupon-boyut")); return [10, 25, 50].includes(v) ? v : 10; } catch (e) { return 10; } })(), gunun: 10, ders: 6 },
     sayfa: { kupon: 0, gunun: 0, ders: 0 },
     at: { tarih: null, sehir: null, kosu: null },
     grafikler: ["kumulatif", "kivilcim", "dikey", "ayakGrafik", "durumHalka"]
@@ -1426,6 +1428,21 @@ dash.calc("durumlar", {
     const sayfaSay = Math.max(1, Math.ceil(n / A.boyut[ad]));
     const su = Math.min(A.sayfa[ad], sayfaSay - 1);
     el.replaceChildren();
+    // Kuponlar: alttan sayfa başına 10 / 25 / 50 seçimi (08.12); seçim tarayıcıda hatırlanır
+    if (ad === "kupon" && n > 10) {
+      const sec = A.el("select", null);
+      sec.setAttribute("aria-label", "Sayfa başına kupon");
+      [10, 25, 50].forEach((v) => sec.append(new Option(v + " / sayfa", String(v))));
+      sec.value = String(A.boyut.kupon);
+      sec.addEventListener("change", () => {
+        A.boyut.kupon = Number(sec.value); A.sayfa.kupon = 0;
+        try { localStorage.setItem("ganyankolik-kupon-boyut", sec.value); } catch (e) { /* izin yoksa yalnız bu açılış */ }
+        A.listeYenile.kupon();
+      });
+      const kutu = A.el("label", "sayfa-boyu", "Göster ");
+      kutu.append(sec);
+      el.append(kutu);
+    }
     if (sayfaSay <= 1) return;
     const git = (i) => { A.sayfa[ad] = i; A.listeYenile[ad](); };
     const dug = (metin, i, etiket) => { const b = A.el("button", null, metin); b.type = "button"; b.setAttribute("aria-label", etiket); b.disabled = i < 0 || i >= sayfaSay || i === su; b.addEventListener("click", () => git(i)); return b; };
